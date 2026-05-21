@@ -1,0 +1,965 @@
+﻿
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calcul du prix de référence et analyse des offres — Décret 2-22-431 — Marchés publics Royaume du Maroc">
+    <meta name="theme-color" content="#006233">
+    <meta name="author" content="HAFFAR ABDELFETTAH">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23006233' width='32' height='32' rx='6'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EH%3C/text%3E%3C/svg%3E">
+    <title>Haffar — Prix de référence | Marchés publics Maroc</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body>
+    <a href="#mainContent" class="skip-link">Aller au contenu principal</a>
+
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar shadow" aria-label="Navigation principale">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#" aria-label="Accueil Haffar">
+                <i class="bi bi-calculator me-2" aria-hidden="true"></i>
+                <span>Haffar</span>
+                <span class="brand-sub d-none d-md-inline ms-1">— Prix de référence (MP Maroc)</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <div class="d-flex align-items-center ms-auto navbar-actions flex-wrap gap-2">
+                    <span class="legal-badge d-none d-lg-inline text-white-50">Décret 2-22-431</span>
+                    <div class="input-group input-group-sm" style="max-width: 220px;">
+                        <span class="input-group-text bg-white border-0"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                        <input type="text" id="calculationName" class="form-control form-control-sm" 
+                               placeholder="Nom du calcul" value="Nouveau calcul" aria-label="Nom du calcul">
+                    </div>
+                    <button class="btn btn-sm btn-outline-light" onclick="saveCurrentCalculation()" title="Sauvegarder (Ctrl+S)" aria-label="Sauvegarder">
+                        <i class="bi bi-save" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline ms-1">Sauver</span>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" onclick="showHelp()" title="Aide (?)" aria-label="Aide">
+                        <i class="bi bi-question-circle" aria-hidden="true"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" onclick="toggleDarkMode()" title="Mode sombre/clair" aria-label="Thème">
+                        <i id="darkModeIcon" class="bi bi-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-band" aria-labelledby="heroTitle">
+        <div class="container">
+            <h1 id="heroTitle">Évaluation financière des offres</h1>
+            <p>Conforme aux articles <strong>43</strong> (prix de référence) et <strong>44</strong> (seuils d'écartement) — Décret n° 2-22-431 · HAFFAR ABDELFETTAH</p>
+            <div class="workflow-steps" role="list" aria-label="Étapes du calcul">
+                <span class="workflow-step active" role="listitem"><span class="step-num">1</span> Estimation</span>
+                <span class="workflow-step" role="listitem"><span class="step-num">2</span> Offres</span>
+                <span class="workflow-step" role="listitem"><span class="step-num">3</span> Analyse</span>
+                <span class="workflow-step" role="listitem"><span class="step-num">4</span> Résultat</span>
+            </div>
+        </div>
+    </section>
+    
+    <div class="tabs-wrapper">
+        <div class="container">
+            <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" onclick="switchTab('calcul')">
+                        <i class="bi bi-calculator me-2"></i>Calcul
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" onclick="switchTab('parametres')">
+                        <i class="bi bi-gear me-2"></i>Paramètres
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" onclick="switchTab('historique')">
+                        <i class="bi bi-clock-history me-2"></i>Historique
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" onclick="switchTab('rapport')">
+                        <i class="bi bi-file-text me-2"></i>Rapport
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" onclick="switchTab('export')">
+                        <i class="bi bi-download me-2"></i>Export
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" onclick="switchTab('juridique')">
+                        <i class="bi bi-journal-bookmark me-2"></i>Juridique
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <main id="mainContent" class="container-fluid py-4">
+        <div class="container">
+            <!-- Tab 1: Calcul -->
+            <div id="calculTab" class="tab-content">
+                <div class="row">
+                    <!-- Left Column - Forms -->
+                    <div class="col-lg-4 mb-4">
+                        <!-- Market Data Card -->
+                        <div class="card mb-4 shadow">
+                            <div class="card-header bg-maroc-green text-white d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bi bi-building me-2"></i>Données du marché
+                                </div>
+                                <button class="btn btn-sm btn-outline-light" onclick="toggleAdvancedSettings()">
+                                    <i class="bi bi-sliders"></i>
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Type de marché</label>
+                                    <select id="marketType" class="form-select" onchange="updateThresholdDisplay()">
+                                        <option value="travaux">Travaux</option>
+                                        <option value="fournitures">Fournitures</option>
+                                        <option value="services">Services (hors études)</option>
+                                        <option value="etudes">Études</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label" for="estimation">Estimation (E) en DH</label>
+                                    <div class="input-group">
+                                        <input type="number" id="estimation" class="form-control" 
+                                               placeholder="Ex: 5000000" oninput="updateCalculation()"
+                                               min="0" step="0.01" required aria-required="true">
+                                        <span class="input-group-text">DH</span>
+                                    </div>
+                                    <div id="estimationHelp" class="form-text">Montant administratif servant de base au calcul de P (art. 43)</div>
+                                </div>
+                                
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" id="taxIncluded" class="form-check-input">
+                                    <label class="form-check-label" for="taxIncluded">Montants TTC</label>
+                                </div>
+                                
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" id="technicalScoring" class="form-check-input" 
+                                           onchange="toggleTechnicalScoring()">
+                                    <label class="form-check-label" for="technicalScoring">Notation technique + prix</label>
+                                </div>
+                                
+                                <div id="technicalWeightSection" class="mb-3" style="display: none;">
+                                    <label class="form-label">Poids technique: <span id="technicalWeightValue">60</span>%</label>
+                                    <input type="range" id="technicalWeight" class="form-range" min="0" max="100" 
+                                           value="60" oninput="document.getElementById('technicalWeightValue').textContent = this.value; updateCalculation()">
+                                </div>
+                                
+                                <!-- Advanced Settings -->
+                                <div id="advancedSettings" style="display: none;">
+                                    <hr>
+                                    <h6 class="mt-3 mb-3"><i class="bi bi-sliders me-2"></i>Seuils personnalisés</h6>
+                                    <div class="mb-3">
+                                        <label class="form-label">Excessive (supérieur à)</label>
+                                        <div class="input-group">
+                                            <input type="number" id="excessiveThreshold" class="form-control" 
+                                                   min="1" max="50" step="0.1" value="20" onchange="updateCalculation()">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Anormalement basse (inférieur à)</label>
+                                        <div class="input-group">
+                                            <input type="number" id="abnormalThreshold" class="form-control" 
+                                                   min="1" max="50" step="0.1" value="20" onchange="updateCalculation()">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-secondary w-100" onclick="resetThresholds()">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>Réinitialiser les seuils
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Add Offer Card -->
+                        <div class="card shadow">
+                            <div class="card-header bg-maroc-green text-white">
+                                <i class="bi bi-plus-circle me-2"></i>Ajouter une offre
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <input type="text" id="newCompany" class="form-control" 
+                                           placeholder="Nom du concurrent">
+                                </div>
+                                <div class="mb-3">
+                                    <div class="input-group">
+                                        <input type="number" id="newAmount" class="form-control" 
+                                               placeholder="Montant proposé">
+                                        <span class="input-group-text">DH</span>
+                                    </div>
+                                </div>
+                                <div class="mb-3" id="newTechnicalScoreSection" style="display: none;">
+                                    <input type="number" id="newTechnicalScore" class="form-control" 
+                                           placeholder="Note technique (/100)" min="0" max="100">
+                                </div>
+                                <button class="btn btn-maroc-green w-100 mb-2" onclick="addOffer()">
+                                    <i class="bi bi-plus-circle me-2"></i>Ajouter l'offre
+                                </button>
+                                <div class="d-grid gap-2 d-md-flex">
+                                    <button class="btn btn-primary flex-fill" onclick="showImportModal()">
+                                        <i class="bi bi-upload me-2"></i>Importer
+                                    </button>
+                                    <button class="btn btn-purple flex-fill" onclick="exportCalculation()" 
+                                            id="exportBtn" disabled>
+                                        <i class="bi bi-download me-2"></i>Exporter
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="card shadow mt-4">
+                            <div class="card-header bg-dark text-white">
+                                <i class="bi bi-lightning me-2"></i>Actions Rapides
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary" onclick="loadExample()">
+                                        <i class="bi bi-file-earmark-text me-2"></i>Charger un exemple
+                                    </button>
+                                    <button class="btn btn-outline-warning" onclick="resetAll()">
+                                        <i class="bi bi-trash me-2"></i>Tout réinitialiser
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column - Results -->
+                    <div class="col-lg-8">
+                        <!-- Offers Table -->
+                        <div id="offersTableSection" style="display: none;">
+                            <div class="card mb-4 shadow">
+                                <div class="card-header bg-maroc-green text-white d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-table me-2"></i>
+                                        Analyse des offres (<span id="offersCount">0</span>)
+                                        <span id="offersSortLabel" class="badge bg-light text-dark ms-2 fw-normal">Tri : meilleure offre</span>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-light me-2" onclick="toggleStatistics()">
+                                            <i class="bi bi-graph-up"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-light" onclick="exportTableToExcel()">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Statistics -->
+                                    <div id="statisticsSection" style="display: none;" class="mb-4">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="stat-card bg-success bg-opacity-10">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="bi bi-check-circle text-success me-2"></i>
+                                                        <span class="fw-bold text-success">Montant moyen</span>
+                                                    </div>
+                                                    <h4 id="averageAmount" class="fw-bold text-success">0 DH</h4>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="stat-card bg-primary bg-opacity-10">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="bi bi-arrows-fullscreen text-primary me-2"></i>
+                                                        <span class="fw-bold text-primary">Plage des offres</span>
+                                                    </div>
+                                                    <h4 id="offerRange" class="fw-bold text-primary">0 - 0 DH</h4>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="stat-card bg-purple bg-opacity-10">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="bi bi-graph-up text-purple me-2"></i>
+                                                        <span class="fw-bold text-purple">Écart moyen</span>
+                                                    </div>
+                                                    <h4 id="averageDiff" class="fw-bold text-purple">0%</h4>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="stat-card bg-warning bg-opacity-10">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="bi bi-percent text-warning me-2"></i>
+                                                        <span class="fw-bold text-warning">Taux d'écartement</span>
+                                                    </div>
+                                                    <h4 id="exclusionRate" class="fw-bold text-warning">0%</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Table -->
+                                    <div class="table-responsive">
+                                        <table class="table table-hover table-striped" id="offersTable">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col" data-sort="bestOffer" class="sortable-th" tabindex="0" title="Tri par meilleure offre (défaut)">
+                                                        <span class="sortable-label">#</span><i class="bi bi-star-fill sort-icon-best ms-1" aria-hidden="true"></i><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                    </th>
+                                                    <th scope="col" data-sort="company" class="sortable-th" tabindex="0">
+                                                        <span class="sortable-label">Concurrent</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                    </th>
+                                                    <th scope="col" data-sort="amount" class="text-end sortable-th" tabindex="0">
+                                                        <span class="sortable-label">Montant (DH)</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                    </th>
+                                                    <th scope="col" id="technicalScoreHeader" style="display: none;" data-sort="technicalScore" class="text-center sortable-th" tabindex="0">
+                                                        <span class="sortable-label">Note Tech.</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                    </th>
+                                                    <th scope="col" data-sort="status" class="sortable-th" tabindex="0">
+                                                        <span class="sortable-label">Statut</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                    </th>
+                                                    <th scope="col" data-sort="diffPercent" class="sortable-th" tabindex="0">
+                                                        <span class="sortable-label">Écart %</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                    </th>
+                                                    <th scope="col" class="text-center">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="offersTableBody">
+                                                <!-- Offers will be inserted here by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Reference Price and Best Offer -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card text-white shadow result-card-ref">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="bi bi-check-circle me-2"></i>Prix de Référence (P)
+                                            </h5>
+                                            <div class="bg-white bg-opacity-10 p-3 rounded">
+                                                <h2 id="referencePrice" class="fw-bold mb-2">0 DH</h2>
+                                                <small id="referenceFormula" class="opacity-75"></small>
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-light" onclick="showReferencePriceDetails()">
+                                                        <i class="bi bi-info-circle me-1"></i>Détails
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card text-white shadow result-card-best">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="bi bi-trophy me-2"></i>Meilleure Offre
+                                            </h5>
+                                            <div class="bg-white bg-opacity-10 p-3 rounded">
+                                                <h4 id="bestOfferCompany" class="fw-bold mb-2">-</h4>
+                                                <h3 id="bestOfferAmount" class="fw-bold">0 DH</h3>
+                                                <small id="bestOfferDiff" class="opacity-75"></small>
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-light" onclick="showBestOfferDetails()">
+                                                        <i class="bi bi-info-circle me-1"></i>Détails
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Thresholds Display -->
+                            <div class="card shadow mb-4">
+                                <div class="card-header bg-dark text-white">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    Seuils d'écartement (Article 44)
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="alert alert-danger">
+                                                <h6 class="alert-heading">
+                                                    <i class="bi bi-arrow-down-circle me-2"></i>
+                                                    Offre anormalement basse:
+                                                </h6>
+                                                <h4 id="abnormalThresholdDisplay" class="fw-bold">0 DH</h4>
+                                                <small>Inférieure à E - <span id="abnormalPercent">20</span>%</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-warning">
+                                                <h6 class="alert-heading">
+                                                    <i class="bi bi-arrow-up-circle me-2"></i>
+                                                    Offre excessive:
+                                                </h6>
+                                                <h4 id="excessiveThresholdDisplay" class="fw-bold">0 DH</h4>
+                                                <small>Supérieure à E + <span id="excessivePercent">20</span>%</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Empty State -->
+                        <div id="emptyState" class="text-center py-5">
+                            <i class="bi bi-calculator display-1 text-muted mb-4"></i>
+                            <h3 class="mb-3">Commencez votre analyse</h3>
+                            <p class="text-muted mb-4">
+                                Renseignez l'estimation du marché et ajoutez les offres reçues pour calculer automatiquement le prix de référence.
+                            </p>
+                            <div class="d-flex justify-content-center gap-3">
+                                <button class="btn btn-primary" onclick="showImportModal()">
+                                    <i class="bi bi-upload me-2"></i>Importer des données
+                                </button>
+                                <button class="btn btn-secondary" onclick="loadExample()">
+                                    <i class="bi bi-file-earmark-text me-2"></i>Charger un exemple
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 2: Parameters -->
+            <div id="parametresTab" class="tab-content" style="display: none;">
+                <div class="card shadow">
+                    <div class="card-header bg-maroc-green text-white">
+                        <i class="bi bi-gear me-2"></i>Paramètres de l'application
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="mb-4">Seuils d'écartement par type de marché</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Type de marché</th>
+                                                <th>Excessive (supérieur à)</th>
+                                                <th>Anormalement basse (inférieur à)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="align-middle">
+                                                    <i class="bi bi-building me-2"></i>Travaux
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdTravauxExcessive" min="1" max="50" step="0.1" value="20" onchange="updateThreshold('travaux', 'excessive', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdTravauxAbnormal" min="1" max="50" step="0.1" value="20" onchange="updateThreshold('travaux', 'abnormal', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="align-middle">
+                                                    <i class="bi bi-box-seam me-2"></i>Fournitures
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdFournituresExcessive" min="1" max="50" step="0.1" value="20" onchange="updateThreshold('fournitures', 'excessive', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdFournituresAbnormal" min="1" max="50" step="0.1" value="25" onchange="updateThreshold('fournitures', 'abnormal', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="align-middle">
+                                                    <i class="bi bi-tools me-2"></i>Services
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdServicesExcessive" min="1" max="50" step="0.1" value="20" onchange="updateThreshold('services', 'excessive', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdServicesAbnormal" min="1" max="50" step="0.1" value="25" onchange="updateThreshold('services', 'abnormal', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="align-middle">
+                                                    <i class="bi bi-journal-text me-2"></i>Études
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdEtudesExcessive" min="1" max="50" step="0.1" value="20" onchange="updateThreshold('etudes', 'excessive', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control" 
+                                                               id="thresholdEtudesAbnormal" min="1" max="50" step="0.1" value="25" onchange="updateThreshold('etudes', 'abnormal', this.value)">
+                                                        <span class="input-group-text">%</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="d-flex gap-2 mt-4">
+                                    <button class="btn btn-secondary" onclick="resetAllThresholds()">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>Réinitialiser aux valeurs par défaut
+                                    </button>
+                                    <button class="btn btn-primary" onclick="uniformizeThresholds()">
+                                        <i class="bi bi-equalizer me-2"></i>Uniformiser tous à 20%
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h5 class="mb-4">Actions</h5>
+                                <div class="d-grid gap-3">
+                                    <button class="btn btn-primary" onclick="exportCalculation()">
+                                        <i class="bi bi-download me-2"></i>Exporter le calcul actuel
+                                    </button>
+                                    <button class="btn btn-success" onclick="showImportModal()">
+                                        <i class="bi bi-upload me-2"></i>Importer un calcul
+                                    </button>
+                                    <button class="btn btn-info" onclick="generateReport()">
+                                        <i class="bi bi-file-text me-2"></i>Générer un rapport
+                                    </button>
+                                    <button class="btn btn-danger" onclick="showResetConfirmation()">
+                                        <i class="bi bi-trash me-2"></i>Tout réinitialiser
+                                    </button>
+                                </div>
+                                
+                                <div class="mt-5">
+                                    <h5 class="mb-3">Préférences</h5>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="autoSave" checked>
+                                        <label class="form-check-label" for="autoSave">
+                                            Sauvegarde automatique
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="showNotifications" checked>
+                                        <label class="form-check-label" for="showNotifications">
+                                            Notifications
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="darkModeSwitch" onchange="toggleDarkMode()">
+                                        <label class="form-check-label" for="darkModeSwitch">
+                                            Mode sombre
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 3: History -->
+            <div id="historiqueTab" class="tab-content" style="display: none;">
+                <div class="card shadow">
+                    <div class="card-header bg-maroc-green text-white d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-clock-history me-2"></i>Historique des calculs
+                        </div>
+                        <div>
+                            <span class="badge bg-light text-dark me-2" id="historyCount">0 calculs</span>
+                            <button class="btn btn-sm btn-light" onclick="clearHistory()">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="emptyHistory" class="text-center py-5">
+                            <i class="bi bi-clock-history display-1 text-muted mb-4"></i>
+                            <h3 class="mb-3">Aucun calcul sauvegardé</h3>
+                            <p class="text-muted mb-4">
+                                Vos calculs apparaîtront ici après les avoir sauvegardés depuis l'onglet Calcul.
+                            </p>
+                            <button class="btn btn-maroc-green" onclick="switchTab('calcul')">
+                                Retourner au calcul
+                            </button>
+                        </div>
+                        <div id="historyList" class="row">
+                            <!-- History cards will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 4: Report -->
+            <div id="rapportTab" class="tab-content" style="display: none;">
+                <div class="card shadow">
+                    <div class="card-header bg-maroc-green text-white">
+                        <i class="bi bi-file-text me-2"></i>Génération de rapports
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Options de génération</h5>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeStats" checked>
+                                            <label class="form-check-label" for="includeStats">
+                                                Inclure les statistiques détaillées
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeThresholds" checked>
+                                            <label class="form-check-label" for="includeThresholds">
+                                                Inclure les seuils appliqués
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeOffers" checked>
+                                            <label class="form-check-label" for="includeOffers">
+                                                Inclure la liste des offres
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeMethodology" checked>
+                                            <label class="form-check-label" for="includeMethodology">
+                                                Inclure la méthodologie de calcul
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeLegalRef" checked>
+                                            <label class="form-check-label" for="includeLegalRef">
+                                                Inclure les références légales
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid gap-3">
+                                    <button class="btn btn-primary" onclick="generateReport()">
+                                        <i class="bi bi-file-text me-2"></i>Rapport texte (.txt)
+                                    </button>
+                                    <button class="btn pdf-export-btn" onclick="generateFullPDF()">
+                                        <i class="bi bi-file-pdf me-2"></i>Rapport complet (.pdf)
+                                    </button>
+                                    <button class="btn excel-export-btn" onclick="generateExcelReport()">
+                                        <i class="bi bi-file-excel me-2"></i>Rapport Excel (.xlsx)
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="bi bi-eye me-2"></i>Aperçu du rapport
+                                        </div>
+                                        <button class="btn btn-sm btn-light" onclick="printReport()">
+                                            <i class="bi bi-printer"></i>
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="reportPreview" class="mb-0" style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 0.9rem; max-height: 500px; overflow-y: auto; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                                            Chargement...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 5: Export -->
+            <div id="exportTab" class="tab-content" style="display: none;">
+                <div class="card shadow">
+                    <div class="card-header bg-maroc-green text-white">
+                        <i class="bi bi-download me-2"></i>Exportation des données
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h5 class="mb-3">Tableau des résultats <span id="exportSortLabel" class="badge bg-secondary ms-2 fw-normal">Tri : meilleure offre</span></h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped" id="exportTable">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th scope="col" data-sort="bestOffer" class="sortable-th text-white" tabindex="0" title="Tri par meilleure offre (défaut)">
+                                                    <span class="sortable-label">N°</span><i class="bi bi-star-fill sort-icon-best ms-1" aria-hidden="true"></i><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                </th>
+                                                <th scope="col" data-sort="company" class="sortable-th text-white" tabindex="0">
+                                                    <span class="sortable-label">Concurrent</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                </th>
+                                                <th scope="col" data-sort="amount" class="sortable-th text-white" tabindex="0">
+                                                    <span class="sortable-label">Montant (DH)</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                </th>
+                                                <th scope="col" data-sort="technicalScore" class="sortable-th text-white" tabindex="0">
+                                                    <span class="sortable-label">Note Technique</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                </th>
+                                                <th scope="col" data-sort="status" class="sortable-th text-white" tabindex="0">
+                                                    <span class="sortable-label">Statut</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                </th>
+                                                <th scope="col" data-sort="diffPercent" class="sortable-th text-white" tabindex="0">
+                                                    <span class="sortable-label">Écart %</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                </th>
+                                                <th scope="col" data-sort="observation" class="sortable-th text-white" tabindex="0">
+                                                    <span class="sortable-label">Observations</span><i class="bi sort-icon ms-1" aria-hidden="true"></i>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="exportTableBody">
+                                            <!-- Data will be populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <i class="bi bi-file-excel me-2"></i>Export Excel
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">Exportez le tableau des résultats au format Excel avec mise en forme.</p>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn excel-export-btn" onclick="exportTableToExcel()">
+                                                <i class="bi bi-file-earmark-excel me-2"></i>Exporter le tableau
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="exportFullDataToExcel()">
+                                                <i class="bi bi-file-spreadsheet me-2"></i>Exporter toutes les données
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-danger text-white">
+                                        <i class="bi bi-file-pdf me-2"></i>Export PDF
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">Générez des rapports PDF professionnels avec toutes les informations.</p>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn pdf-export-btn" onclick="generateFullPDF()">
+                                                <i class="bi bi-file-pdf me-2"></i>Rapport complet PDF
+                                            </button>
+                                            <button class="btn btn-outline-danger" onclick="generateTablePDF()">
+                                                <i class="bi bi-table me-2"></i>Tableau uniquement
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header bg-dark text-white">
+                                        <i class="bi bi-archive me-2"></i>Export complet
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">Exportez toutes les données du calcul dans différents formats.</p>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <button class="btn btn-primary" onclick="exportCalculation()">
+                                                <i class="bi bi-file-code me-2"></i>JSON (.json)
+                                            </button>
+                                            <button class="btn btn-success" onclick="generateReport()">
+                                                <i class="bi bi-file-text me-2"></i>Texte (.txt)
+                                            </button>
+                                            <button class="btn excel-export-btn" onclick="generateExcelReport()">
+                                                <i class="bi bi-file-excel me-2"></i>Excel (.xlsx)
+                                            </button>
+                                            <button class="btn pdf-export-btn" onclick="generateFullPDF()">
+                                                <i class="bi bi-file-pdf me-2"></i>PDF (.pdf)
+                                            </button>
+                                            <button class="btn btn-info" onclick="exportAsCSV()">
+                                                <i class="bi bi-filetype-csv me-2"></i>CSV (.csv)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 6: Juridique -->
+            <div id="juridiqueTab" class="tab-content" style="display: none;">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="legal-panel shadow-sm">
+                            <h4 class="text-maroc-green mb-3"><i class="bi bi-shield-check me-2"></i>Cadre juridique — Marchés publics (Maroc)</h4>
+                            <div class="legal-article">
+                                <cite>Décret n° 2-22-431 du 8 mars 2023</cite>
+                                <p class="mb-0 small">Relatif aux marchés publics et portant fixation des seuils et des règles de procédure de passation. Publié au Bulletin Officiel n° 7090 du 6 avril 2023.</p>
+                            </div>
+                            <div class="legal-article">
+                                <cite>Article 43 — Prix de référence (P)</cite>
+                                <p class="mb-2 small">Le prix de référence sert à classer les offres financières régulières. L'application applique la formule :</p>
+                                <p class="font-monospace small bg-light p-2 rounded mb-0">P = (E + moyenne des offres financières valables) / 2</p>
+                            </div>
+                            <div class="legal-article">
+                                <cite>Article 44 — Seuils d'écartement</cite>
+                                <p class="mb-0 small">Les offres sont écartées si elles sont <strong>excessives</strong> (au-delà du plafond %) ou <strong>anormalement basses</strong> (en-deçà du seuil %), selon le type de marché configuré dans Paramètres.</p>
+                            </div>
+                            <div class="legal-article">
+                                <cite>Loi n° 12-12</cite>
+                                <p class="mb-0 small">Loi relative aux marchés publics — cadre général complété par les textes d'application et le décret 2-22-431.</p>
+                            </div>
+                            <button class="btn btn-maroc-green" onclick="showLegalInfo()">
+                                <i class="bi bi-journal-text me-2"></i>Voir le détail des articles
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card shadow">
+                            <div class="card-header bg-maroc-green text-white">
+                                <i class="bi bi-list-check me-2"></i>Seuils par défaut (art. 44)
+                            </div>
+                            <div class="card-body small">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>Type</th><th>Excessive</th><th>Anorm. basse</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Travaux</td><td>+20%</td><td>−20%</td></tr>
+                                        <tr><td>Fournitures</td><td>+20%</td><td>−25%</td></tr>
+                                        <tr><td>Services</td><td>+20%</td><td>−25%</td></tr>
+                                        <tr><td>Études</td><td>+20%</td><td>−25%</td></tr>
+                                    </tbody>
+                                </table>
+                                <p class="text-muted mt-3 mb-0">Personnalisables dans l'onglet Paramètres.</p>
+                            </div>
+                        </div>
+                        <div class="alert alert-warning mt-3 small">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Outil d'aide au calcul. La décision d'attribution appartient à la commission et au maître d'ouvrage.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="app-footer text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <p class="mb-2">
+                        Application conforme au <strong>Décret n° 2-22-431 du 8 mars 2023</strong> relatif aux marchés publics
+                    </p>
+                    <p class="small text-light">
+                        Articles 43 & 44 - Évaluation financière des offres | Royaume du Maroc (HAFFAR ABDELFETTAH)
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <button class="btn btn-link text-white text-decoration-none me-3" onclick="showLegalInfo()">
+                        <i class="bi bi-journal-text me-1"></i>Références légales
+                    </button>
+                    <button class="btn btn-link text-white text-decoration-none me-3" onclick="showHelp()">
+                        <i class="bi bi-question-circle me-1"></i>Aide
+                    </button>
+                    <button class="btn btn-link text-white text-decoration-none" onclick="showAbout()">
+                        <i class="bi bi-info-circle me-1"></i>À propos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="text-center">
+            <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Chargement...</span>
+            </div>
+            <h4 class="mt-3" id="loadingText">Génération du rapport...</h4>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Importer des données</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Collez ici les données JSON exportées précédemment :</label>
+                        <textarea id="importData" class="form-control" rows="10" 
+                                  placeholder='{"calculationName": "Mon calcul", "estimation": 5000000, ...}'></textarea>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Vous pouvez également glisser-déposer un fichier JSON ou utiliser le bouton ci-dessous.
+                    </div>
+                    <div class="mb-3">
+                        <input type="file" id="fileImport" class="form-control" accept=".json,.txt" onchange="handleFileImport(event)">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-maroc-green" onclick="importCalculation()">Importer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- SheetJS pour Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    
+    <!-- FileSaver.js -->
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script src="assets/js/table-sort.js" defer></script>
+    <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/ux.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+/* Haffar — Marchés publics Maroc — thème moderne */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --maroc-green: #006233;
+    --maroc-green-dark: #004d26;
+    --maroc-red: #C1272D;
+    --maroc-gold: #C5A572;
+    --surface: #f4f7f5;
+    --surface-card: #ffffff;
+    --text-primary: #1a2e24;
+    --text-muted: #5c6f66;
+    --shadow-sm: 0 2px 8px rgba(0, 98, 51, 0.06);
+    --shadow-md: 0 8px 24px rgba(0, 98, 51, 0.1);
+    --radius: 12px;
+    --transition: 0.2s ease;
+}
+
+* {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--surface);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 1rem;
+    z-index: 10000;
+    padding: 0.5rem 1rem;
+    background: var(--maroc-green);
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+/* Navbar */
+.app-navbar {
+    background: linear-gradient(135deg, var(--maroc-green) 0%, var(--maroc-green-dark) 100%) !important;
+    padding: 0.65rem 0;
+    border-bottom: 3px solid var(--maroc-red);
+}
+
+.navbar-brand {
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+}
+
+.brand-sub {
+    font-size: 0.7rem;
+    opacity: 0.85;
+    font-weight: 500;
+}
+
+.legal-badge {
+    font-size: 0.65rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 0.2rem 0.5rem;
+    border-radius: 20px;
+}
+
+/* Hero band */
+.hero-band {
+    background: linear-gradient(90deg, rgba(0, 98, 51, 0.08) 0%, rgba(193, 39, 45, 0.05) 100%);
+    border-bottom: 1px solid rgba(0, 98, 51, 0.12);
+    padding: 1rem 0;
+}
+
+.hero-band h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--maroc-green);
+}
+
+.hero-band p {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+/* Progress steps */
+.workflow-steps {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+}
+
+.workflow-step {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid rgba(0, 98, 51, 0.2);
+    color: var(--text-muted);
+    transition: var(--transition);
+}
+
+.workflow-step.active {
+    background: var(--maroc-green);
+    color: #fff;
+    border-color: var(--maroc-green);
+    font-weight: 600;
+}
+
+.workflow-step.done {
+    background: rgba(0, 98, 51, 0.12);
+    color: var(--maroc-green);
+    border-color: transparent;
+}
+
+.workflow-step .step-num {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.08);
+}
+
+.workflow-step.active .step-num {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Tabs */
+.tabs-wrapper {
+    background: var(--surface-card);
+    border-bottom: 1px solid rgba(0, 98, 51, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    box-shadow: var(--shadow-sm);
+}
+
+#mainTabs {
+    border-bottom: none;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.25rem;
+    padding: 0.5rem 0;
+}
+
+#mainTabs::-webkit-scrollbar {
+    display: none;
+}
+
+#mainTabs .nav-link {
+    border: none;
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    padding: 0.5rem 1rem;
+    transition: var(--transition);
+}
+
+#mainTabs .nav-link:hover {
+    background: rgba(0, 98, 51, 0.08);
+    color: var(--maroc-green);
+}
+
+#mainTabs .nav-link.active {
+    background: var(--maroc-green);
+    color: #fff !important;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.card-header {
+    border-radius: var(--radius) var(--radius) 0 0 !important;
+    border-bottom: none;
+    padding: 0.85rem 1.25rem;
+}
+
+/* Result cards */
+.result-card-ref {
+    background: linear-gradient(135deg, #006233 0%, #00854a 100%) !important;
+    border: none;
+}
+
+.result-card-best {
+    background: linear-gradient(135deg, #b8860b 0%, #d4a017 100%) !important;
+    border: none;
+}
+
+/* Empty state */
+#emptyState {
+    background: var(--surface-card);
+    border-radius: var(--radius);
+    border: 2px dashed rgba(0, 98, 51, 0.2);
+    padding: 3rem 2rem !important;
+}
+
+#emptyState .display-1 {
+    color: var(--maroc-green) !important;
+    opacity: 0.4;
+}
+
+/* Tables */
+.table thead th {
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* Tri des colonnes */
+.sortable-th {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color var(--transition);
+}
+
+.sortable-th:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+#offersTable .sortable-th:hover {
+    background-color: rgba(0, 98, 51, 0.08);
+}
+
+.sortable-th .sort-icon::before {
+    content: '\F4FD';
+    font-family: 'bootstrap-icons';
+    opacity: 0.35;
+    font-size: 0.75rem;
+}
+
+.sortable-th.sort-active .sort-icon::before {
+    opacity: 1;
+}
+
+.sortable-th.sort-asc .sort-icon::before {
+    content: '\F148';
+}
+
+.sortable-th.sort-desc .sort-icon::before {
+    content: '\F145';
+}
+
+.sortable-th.sort-active[data-sort="bestOffer"] .sort-icon-best {
+    color: var(--maroc-gold, #C5A572);
+}
+
+.sortable-th:focus-visible {
+    outline: 2px solid var(--maroc-green);
+    outline-offset: -2px;
+}
+
+#exportTable thead .sortable-th:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.offer-row {
+    transition: background var(--transition);
+}
+
+/* Buttons */
+.btn-maroc-green {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    transition: var(--transition);
+}
+
+.btn-maroc-green:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 98, 51, 0.3);
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 3px rgba(0, 98, 51, 0.25);
+    border-color: var(--maroc-green);
+}
+
+/* Legal panel */
+.legal-panel {
+    background: linear-gradient(180deg, #fff 0%, #f8faf9 100%);
+    border-left: 4px solid var(--maroc-red);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+}
+
+.legal-panel h6 {
+    color: var(--maroc-green);
+    font-weight: 700;
+}
+
+.legal-article {
+    padding: 1rem;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 98, 51, 0.1);
+    margin-bottom: 0.75rem;
+}
+
+.legal-article cite {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--maroc-red);
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+/* Footer */
+.app-footer {
+    background: linear-gradient(180deg, #1a2e24 0%, #0f1f18 100%) !important;
+    margin-top: auto;
+}
+
+/* Dark mode enhancements */
+.dark-mode {
+    --surface: #121816;
+    --surface-card: #1e2a24;
+    --text-primary: #e8f0ec;
+    --text-muted: #9bb0a4;
+    background-color: var(--surface);
+    color: var(--text-primary);
+}
+
+.dark-mode .tabs-wrapper,
+.dark-mode .hero-band {
+    background: var(--surface-card);
+    border-color: #2d3d34;
+}
+
+.dark-mode #mainTabs .nav-link {
+    color: var(--text-muted);
+}
+
+.dark-mode #mainTabs .nav-link.active {
+    background: var(--maroc-green);
+    color: #fff;
+}
+
+.dark-mode .card {
+    background: var(--surface-card);
+}
+
+.dark-mode #emptyState {
+    border-color: #3d5248;
+    background: var(--surface-card);
+}
+
+.dark-mode .legal-panel {
+    background: var(--surface-card);
+}
+
+.dark-mode .legal-article {
+    background: #152019;
+    border-color: #2d3d34;
+}
+
+/* Mobile */
+@media (max-width: 991.98px) {
+    .navbar-actions {
+        width: 100%;
+        margin-top: 0.75rem;
+    }
+
+    .navbar-actions .input-group {
+        flex: 1;
+        max-width: none !important;
+        width: 100% !important;
+    }
+
+    .hero-band h1 {
+        font-size: 1.15rem;
+    }
+
+    .workflow-steps {
+        display: none;
+    }
+}
+
+/* Print */
+@media print {
+    .app-navbar,
+    .tabs-wrapper,
+    .hero-band,
+    .app-footer,
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto;
+        transition: none !important;
+    }
+}
+
+.text-purple { color: #6f42c1 !important; }
+.bg-purple { background-color: #6f42c1 !important; }
+.btn-purple { background-color: #6f42c1; color: white; border: none; }
+.btn-purple:hover { background-color: #5a32a3; color: white; }
